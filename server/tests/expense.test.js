@@ -126,4 +126,9 @@ describe('Expense API', () => {
     const res = await request(app).get('/api/expenses?to=2024-02-30');
     expect(res.status).toBe(400);
   });
+
+  test('rejects a repeated from parameter with 400', async () => {
+    const res = await request(app).get('/api/expenses?from=2024-01-15&from=2024-01-16');
+    expect(res.status).toBe(400);
+  });
 });
