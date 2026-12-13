@@ -18,10 +18,48 @@ function notFound() {
   return err;
 }
 
-// GET /api/expenses?category=Food
+function parseDate(param, name) {
+  if (!param) return null;
+  const match = param.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) {
+    const err = new Error(`Invalid ${name} date format. Use YYYY-MM-DD`);
+    err.status = 400;
+    throw err;
+  }
+  const [, year, month, day] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (date.getUTCFullYear() !== Number(year) || date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day)) {
+    const err = new Error(`Invalid ${name} date`);
+    err.status = 400;
+    throw err;
+  }
+  return date;
+}
+
+// GET /api/expenses?category=Food&from=YYYY-MM-DD&to=YYYY-MM-DD
 exports.getExpenses = wrap(async (req, res) => {
   const filter = {};
   if (req.query.category) filter.category = req.query.category;
+
+  const from = parseDate(req.query.from, 'from');
+  const to = parseDate(req.query.to, 'to');
+
+  if (from && to && from > to) {
+    const err = new Error('from date cannot be after to date');
+    err.status = 400;
+    throw err;
+  }
+
+  if (from || to) {
+    filter.date = {};
+    if (from) filter.date.$gte = from;
+    if (to) {
+      const toEnd = new Date(to);
+      toEnd.setUTCHours(23, 59, 59, 999);
+      filter.date.$lte = toEnd;
+    }
+  }
+
   const expenses = await Expense.find(filter).sort({ date: -1, createdAt: -1 });
   res.json(expenses);
 });

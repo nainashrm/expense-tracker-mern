@@ -12,8 +12,14 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const getExpenses = (category) =>
-  request(category ? `?category=${encodeURIComponent(category)}` : '');
+export const getExpenses = (category, from, to) => {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const qs = params.toString();
+  return request(qs ? `?${qs}` : '');
+};
 export const getSummary = () => request('/summary');
 export const createExpense = (body) => request('', { method: 'POST', body: JSON.stringify(body) });
 export const updateExpense = (id, body) =>

@@ -10,6 +10,8 @@ export default function App() {
   const [expenses, setExpenses] = useState([]);
   const [summary, setSummary] = useState({ total: 0, byCategory: [] });
   const [filter, setFilter] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -17,7 +19,7 @@ export default function App() {
   const load = useCallback(async () => {
     try {
       setLoading(true);
-      const [list, sum] = await Promise.all([api.getExpenses(filter), api.getSummary()]);
+      const [list, sum] = await Promise.all([api.getExpenses(filter, from, to), api.getSummary()]);
       setExpenses(list);
       setSummary(sum);
       setError('');
@@ -26,7 +28,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, from, to]);
 
   useEffect(() => {
     load();
@@ -80,6 +82,15 @@ export default function App() {
             ))}
           </select>
         </label>
+        <label>
+          From:{' '}
+          <input value={from} onChange={(e) => setFrom(e.target.value)} type="date" />
+        </label>
+        <label>
+          To:{' '}
+          <input value={to} onChange={(e) => setTo(e.target.value)} type="date" />
+        </label>
+        <button type="button" onClick={() => { setFilter(''); setFrom(''); setTo(''); }}>Clear</button>
       </div>
 
       {loading ? <p>Loading...</p> : (
