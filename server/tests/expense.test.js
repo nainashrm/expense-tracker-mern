@@ -74,4 +74,56 @@ describe('Expense API', () => {
     expect(res.body.total).toBe(450);
     expect(res.body.byCategory[0]).toMatchObject({ category: 'Food', total: 400, count: 2 });
   });
+
+  test('filters by same-day from/to range including end of day', async () => {
+    await Expense.create([
+      { title: 'Day before', amount: 10, category: 'Food', date: new Date('2024-03-14T12:00:00.000Z') },
+      { title: 'Late evening', amount: 20, category: 'Food', date: new Date('2024-03-15T23:59:59.500Z') },
+      { title: 'Next day', amount: 30, category: 'Food', date: new Date('2024-03-16T00:00:00.000Z') },
+    ]);
+    const res = await request(app).get('/api/expenses?from=2024-03-15&to=2024-03-15');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].title).toBe('Late evening');
+  });
+
+  test('filters by from date only', async () => {
+    await Expense.create([
+      { title: 'Before', amount: 10, category: 'Food', date: new Date('2024-03-14T12:00:00.000Z') },
+      { title: 'On from date', amount: 20, category: 'Food', date: new Date('2024-03-15T08:00:00.000Z') },
+      { title: 'After', amount: 30, category: 'Travel', date: new Date('2024-03-20T08:00:00.000Z') },
+    ]);
+    const res = await request(app).get('/api/expenses?from=2024-03-15');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+    expect(res.body.map((e) => e.title)).toEqual(expect.arrayContaining(['On from date', 'After']));
+    expect(res.body.map((e) => e.title)).not.toContain('Before');
+  });
+
+  test('filters by date range combined with category', async () => {
+    await Expense.create([
+      { title: 'In-range Food', amount: 10, category: 'Food', date: new Date('2024-03-15T12:00:00.000Z') },
+      { title: 'In-range Travel', amount: 20, category: 'Travel', date: new Date('2024-03-16T12:00:00.000Z') },
+      { title: 'Out-of-range Food', amount: 30, category: 'Food', date: new Date('2024-03-20T12:00:00.000Z') },
+    ]);
+    const res = await request(app).get('/api/expenses?from=2024-03-15&to=2024-03-17&category=Food');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].title).toBe('In-range Food');
+  });
+
+  test('rejects malformed from date', async () => {
+    const res = await request(app).get('/api/expenses?from=abc');
+    expect(res.status).toBe(400);
+  });
+
+  test('rejects from date after to date', async () => {
+    const res = await request(app).get('/api/expenses?from=2024-03-20&to=2024-03-15');
+    expect(res.status).toBe(400);
+  });
+
+  test('rejects impossible to date', async () => {
+    const res = await request(app).get('/api/expenses?to=2024-02-30');
+    expect(res.status).toBe(400);
+  });
 });
