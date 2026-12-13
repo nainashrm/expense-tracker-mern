@@ -2,7 +2,7 @@
 
 A small full-stack app to record daily expenses, filter them and see where the money goes.
 
-**Demo video:** <add link>
+**Demo video:** https://drive.google.com/file/d/1DAZejyeaHdWVPDtRhfrvOz9l85krQJ-A/view?usp=sharing
 
 ## Features
 
