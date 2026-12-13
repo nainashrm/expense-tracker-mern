@@ -92,18 +92,18 @@ npm test
 
 ## AI development experience
 
-I used an AI assistant (Claude) to generate the starting project, to guide setup and to help review changes. I then used the Code0 VS Code extension for the tasks below.
+I used the Code0 VS Code extension for the tasks below.
 
 ### 1. Understanding the codebase
 - **Asked:** how adding an expense flows from the React form to MongoDB and back, why `/summary` is declared before `/:id`, and what `wrap` does.
 - **Helped:** traced the request across the client and server files.
-- **Checked:** compared with the code, with Claude's help. Corrections: routes and the health check are in `app.js`, not `index.js`; the overall total is summed in JavaScript, not by the aggregation; `handleSave` handles updates as well as creates.
+- **Checked:** compared the answer with the code. Corrections: routes and the health check are in `app.js`, not `index.js`; the overall total is summed in JavaScript, not by the aggregation; `handleSave` handles updates as well as creates.
 - **Outcome:** the overall flow was correct, with the corrections above.
 
 ### 2. Date-range filter
 - **Asked:** add `from` and `to` filtering to the API and UI.
 - **Helped:** planned and wrote the changes in the controller, `api.js` and `App.jsx`.
-- **Checked:** rejected the first draft (invalid dates would have returned 500, and end of day used local time). In the second version, a review with Claude found that the Clear button ran its state setters during render, which I fixed by hand. I tried invalid and reversed dates in the browser.
+- **Checked:** rejected the first draft (invalid dates would have returned 500, and end of day used local time). In the second version, the Clear button ran its state setters during render, which I fixed by hand. I tried invalid and reversed dates in the browser.
 - **Outcome:** the filter works, and bad input gets a clear error.
 
 ### 3. Tests for the date filter
